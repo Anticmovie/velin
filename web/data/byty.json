@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-12-01T22:33",
+  "generated": "2026-12-01T23:03",
   "sleva_primo": 0.9,
   "mesto_kc": 50,
   "bytu": 22,
@@ -16586,12 +16586,12 @@
    "skryty": false,
    "bez_rezervace": false,
    "od_kc": 1200,
-   "median_kc": 1430,
-   "volnych_dnu": 85,
+   "median_kc": 1420,
+   "volnych_dnu": 84,
    "ceny": {
     "2026-12-01": [
      1680,
-     1,
+     0,
      1870
     ],
     "2026-12-02": [
