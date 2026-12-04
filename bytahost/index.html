@@ -588,13 +588,32 @@ async function boot(){
   sb=supabase.createClient(SB_URL,SB_KEY);
   nactiLogin(); try{ sb.channel('bl').on('postgres_changes',{event:'*',schema:'public',table:'booking_login'},scheduleLogin).subscribe(); }catch(e){} setInterval(scheduleLogin,15000);
   await loadConvs();
-  sb.channel('rt').on('postgres_changes',{event:'*',schema:'public',table:'zpravy'},()=>{ if(curId)openConv(curId,true); loadConvs(); })
-    .on('postgres_changes',{event:'*',schema:'public',table:'konverzace'},()=>loadConvs())
-    .on('postgres_changes',{event:'*',schema:'public',table:'report_provoz'},()=>loadConvs())
+  sb.channel('rt').on('postgres_changes',{event:'*',schema:'public',table:'zpravy'},p=>{ if(curId&&p&&p.new&&p.new.konverzace_id===curId) openConvSoon(); })
+    .on('postgres_changes',{event:'*',schema:'public',table:'konverzace'},p=>applyConv(p))
+    .on('postgres_changes',{event:'*',schema:'public',table:'report_provoz',filter:'id=eq.hlavni'},p=>{ if(p&&p.new&&p.new.payload){ PROVOZ=p.new.payload; PROVOZ._updated=p.new.updated_at; renderSoon(); } })
     .subscribe(st=>{ el('rt').classList.toggle('on',st==='SUBSCRIBED'); });
 }
+/* 4.12.2026: Supabase spadla na limit prenesenych dat (exceed_egress_quota). Pricina: KAZDA zmena v zpravy/konverzace/
+   report_provoz (realtime) i interval stahovaly CELOU tabulku konverzace (select * bez limitu) do kazdeho otevreneho
+   zarizeni. Ted: davkovani (max 1x za 30 s), nic kdyz je appka skryta (dotahne se pri navratu), limit radku. */
+let _lcT=null,_lcLast=0,_lcPend=false;
+function loadConvsSoon(){ if(document.hidden){ _lcPend=true; return; } clearTimeout(_lcT); const w=Math.max(1500,30000-(Date.now()-_lcLast)); _lcT=setTimeout(()=>{ _lcLast=Date.now(); loadConvs(); },w); }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&_lcPend){ _lcPend=false; _lcLast=Date.now(); loadConvs(); } });
+let _ocT=null; function openConvSoon(){ clearTimeout(_ocT); _ocT=setTimeout(()=>{ if(curId&&!document.hidden) openConv(curId,true); },3000); }
+/* realtime: zmeneny radek konverzace se doplni z udalosti, bez stahovani cele tabulky */
+let _rT=null; function renderSoon(){ clearTimeout(_rT); _rT=setTimeout(()=>{ if(document.hidden){ _lcPend=true; return; } renderDnes(); renderByty(); renderFilters(); renderList();; },800); }
+function applyConv(p){
+  try{
+    if(p.eventType==='DELETE'){ const id=p.old&&p.old.id; CONVS=CONVS.filter(c=>c.id!==id); return renderSoon(); }
+    const r=p.new; if(!r||!r.id) return loadConvsSoon();
+    if(!r.platform==='booking') return;
+    const i=CONVS.findIndex(c=>c.id===r.id); if(i>=0) CONVS[i]=Object.assign({},CONVS[i],r); else CONVS.unshift(r);
+    CONVS.sort((a,b)=>String(b.last_at||'').localeCompare(String(a.last_at||'')));
+    renderSoon();
+  }catch(e){ loadConvsSoon(); }
+}
 async function loadConvs(){
-  const {data,error}=await sb.from('konverzace').select('*').order('last_at',{ascending:false,nullsFirst:false});
+  const {data,error}=await sb.from('konverzace').select('*').eq('platform','booking').order('last_at',{ascending:false,nullsFirst:false}).limit(300);
   if(error){ el('list').innerHTML='<div class="empty">Chyba připojení:<br>'+esc(error.message)+'</div>'; return; }
   CONVS=(data||[]).filter(c=>c.platform==='booking');   /* 14.10.2026: appka = jen Booking (Airbnb zpravy se resi v Airbnb appce) */
   try{ const {data:rp}=await sb.from('report_provoz').select('payload,updated_at').eq('id','hlavni'); if(rp&&rp[0]&&rp[0].payload){ PROVOZ=rp[0].payload; PROVOZ._updated=rp[0].updated_at; } }catch(e){}
@@ -1009,7 +1028,7 @@ async function nahrajFoto(inp){
   window.addEventListener('touchend',()=>{t0=null;},{passive:true});
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) obnov(); });
   window.addEventListener('focus',()=>obnov());
-  setInterval(()=>{ if(typeof sb!=='undefined'&&sb&&!document.hidden) loadConvs(); },120e3);
+  setInterval(()=>{ if(typeof sb!=='undefined'&&sb) loadConvsSoon(); },600e3);
 })();
 
 if(localStorage.getItem(DIRKEY)===PIN||localStorage.bytahost==='1'){ try{localStorage.setItem(DIRKEY,PIN);}catch(e){} start(); }

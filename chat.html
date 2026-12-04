@@ -319,12 +319,31 @@ const needsAction=c=> c.unread>0 || c.posledni_smer==='in';
 async function boot(){
   sb=supabase.createClient(SB_URL,SB_KEY);
   await loadConvs();
-  sb.channel('rt').on('postgres_changes',{event:'*',schema:'public',table:'zpravy'},()=>{ if(curId)openConv(curId,true); loadConvs(); })
-    .on('postgres_changes',{event:'*',schema:'public',table:'konverzace'},()=>loadConvs())
+  sb.channel('rt').on('postgres_changes',{event:'*',schema:'public',table:'zpravy'},p=>{ if(curId&&p&&p.new&&p.new.konverzace_id===curId) openConvSoon(); })
+    .on('postgres_changes',{event:'*',schema:'public',table:'konverzace'},p=>applyConv(p))
     .subscribe(st=>{ el('rt').classList.toggle('on',st==='SUBSCRIBED'); });
 }
+/* 4.12.2026: Supabase spadla na limit prenesenych dat (exceed_egress_quota). Pricina: KAZDA zmena v zpravy/konverzace/
+   report_provoz (realtime) i interval stahovaly CELOU tabulku konverzace (select * bez limitu) do kazdeho otevreneho
+   zarizeni. Ted: davkovani (max 1x za 30 s), nic kdyz je appka skryta (dotahne se pri navratu), limit radku. */
+let _lcT=null,_lcLast=0,_lcPend=false;
+function loadConvsSoon(){ if(document.hidden){ _lcPend=true; return; } clearTimeout(_lcT); const w=Math.max(1500,30000-(Date.now()-_lcLast)); _lcT=setTimeout(()=>{ _lcLast=Date.now(); loadConvs(); },w); }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&_lcPend){ _lcPend=false; _lcLast=Date.now(); loadConvs(); } });
+let _ocT=null; function openConvSoon(){ clearTimeout(_ocT); _ocT=setTimeout(()=>{ if(curId&&!document.hidden) openConv(curId,true); },3000); }
+/* realtime: zmeneny radek konverzace se doplni z udalosti, bez stahovani cele tabulky */
+let _rT=null; function renderSoon(){ clearTimeout(_rT); _rT=setTimeout(()=>{ if(document.hidden){ _lcPend=true; return; } renderFilters(); renderList();; },800); }
+function applyConv(p){
+  try{
+    if(p.eventType==='DELETE'){ const id=p.old&&p.old.id; CONVS=CONVS.filter(c=>c.id!==id); return renderSoon(); }
+    const r=p.new; if(!r||!r.id) return loadConvsSoon();
+    if(!true) return;
+    const i=CONVS.findIndex(c=>c.id===r.id); if(i>=0) CONVS[i]=Object.assign({},CONVS[i],r); else CONVS.unshift(r);
+    CONVS.sort((a,b)=>String(b.last_at||'').localeCompare(String(a.last_at||'')));
+    renderSoon();
+  }catch(e){ loadConvsSoon(); }
+}
 async function loadConvs(){
-  const {data,error}=await sb.from('konverzace').select('*').order('last_at',{ascending:false,nullsFirst:false});
+  const {data,error}=await sb.from('konverzace').select('*').order('last_at',{ascending:false,nullsFirst:false}).limit(400);
   if(error){ el('list').innerHTML='<div class="empty">Chyba připojení:<br>'+esc(error.message)+'</div>'; return; }
   CONVS=data||[]; renderFilters(); renderList();
 }
