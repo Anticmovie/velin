@@ -481,9 +481,9 @@
     }).catch(function(){nactiProvoz();});
   }
   nactiTiles();
-  setInterval(nactiProvoz,120e3);                                     /* obnov kazde 2 min */
-  nactiTech();setInterval(nactiTech,120e3);                           /* TECH agent stav kazde 2 min */
-  setInterval(nactiTiles,600e3);                                      /* zpravy kazde 10 min */
+  setInterval(function(){ if(!document.hidden) nactiProvoz(); },120e3);                                     /* obnov kazde 2 min */
+  nactiTech();setInterval(function(){ if(!document.hidden) nactiTech(); },120e3);                           /* TECH agent stav kazde 2 min */
+  setInterval(function(){ if(!document.hidden) nactiTiles(); },600e3);                                      /* zpravy kazde 10 min */
   document.addEventListener('visibilitychange',function(){if(!document.hidden){nactiTiles();}});
 
   /* ===== VYDELKY — vsechny byznysy (vydelky-souhrn.json z build_souhrn_vydelku.py) ===== */

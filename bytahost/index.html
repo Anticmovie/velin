@@ -586,7 +586,7 @@ function vyresitAkt(){ if(!curId)return; const c=CONVS.find(x=>x.id===curId)||{}
 /* ---------- boot + data ---------- */
 async function boot(){
   sb=supabase.createClient(SB_URL,SB_KEY);
-  nactiLogin(); try{ sb.channel('bl').on('postgres_changes',{event:'*',schema:'public',table:'booking_login'},scheduleLogin).subscribe(); }catch(e){} setInterval(scheduleLogin,15000);
+  nactiLogin(); try{ sb.channel('bl').on('postgres_changes',{event:'*',schema:'public',table:'booking_login'},scheduleLogin).subscribe(); }catch(e){} setInterval(function(){ if(!document.hidden) scheduleLogin(); },60000); document.addEventListener("visibilitychange",function(){ if(!document.hidden) scheduleLogin(); });
   await loadConvs();
   sb.channel('rt').on('postgres_changes',{event:'*',schema:'public',table:'zpravy'},p=>{ if(curId&&p&&p.new&&p.new.konverzace_id===curId) openConvSoon(); })
     .on('postgres_changes',{event:'*',schema:'public',table:'konverzace'},p=>applyConv(p))
@@ -1028,7 +1028,7 @@ async function nahrajFoto(inp){
   window.addEventListener('touchend',()=>{t0=null;},{passive:true});
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) obnov(); });
   window.addEventListener('focus',()=>obnov());
-  setInterval(()=>{ if(typeof sb!=='undefined'&&sb) loadConvsSoon(); },600e3);
+  setInterval(()=>{ if(!document.hidden&&typeof sb!=="undefined"&&sb) loadConvsSoon(); },600e3);
 })();
 
 if(localStorage.getItem(DIRKEY)===PIN||localStorage.bytahost==='1'){ try{localStorage.setItem(DIRKEY,PIN);}catch(e){} start(); }
