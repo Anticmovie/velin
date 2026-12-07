@@ -11,9 +11,11 @@
   const today = iso(new Date());
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LANGS = ['cs', 'en', 'ru'];
-  let LANG = (() => { const u = new URLSearchParams(location.search).get('lang'); if (LANGS.includes(u)) return u; let s = null; try { s = localStorage.getItem('bh_lang'); } catch (e) {} if (LANGS.includes(s)) return s; const n = (navigator.language || 'cs').toLowerCase(); return n.startsWith('cs') || n.startsWith('sk') ? 'cs' : (n.startsWith('ru') || n.startsWith('uk') || n.startsWith('be') ? 'ru' : 'en'); })();
+  let LANG = (() => { const u = new URLSearchParams(location.search).get('lang'); if (LANGS.includes(u)) return u; if (LANGS.includes(window.BH_LANG0)) return window.BH_LANG0; let s = null; try { s = localStorage.getItem('bh_lang'); } catch (e) {} if (LANGS.includes(s)) return s; const n = (navigator.language || 'cs').toLowerCase(); return n.startsWith('cs') || n.startsWith('sk') ? 'cs' : (n.startsWith('ru') || n.startsWith('uk') || n.startsWith('be') ? 'ru' : 'en'); })();
   const L3 = (cs, en, ru) => LANG === 'ru' ? ru : LANG === 'en' ? en : cs;
   const RU = window.BH_RU || {};
+  const OWN = window.BH_REZIM === 'majitele';   // samostatny web jen pro majitele (bytahost.cz/majitele/)
+  if (OWN) document.documentElement.classList.add('own');
   const STAR = '<svg class="ico" style="width:14px;height:14px;fill:currentColor;stroke:none"><use href="#i-star"/></svg>';
 
   /* ---------- i18n: CS = text v HTML, EN = slovník ---------- */
@@ -32,6 +34,14 @@
     'o.h2': 'Rent out without the work. For 15 % of income.', 'o.p': 'We run over 40 apartments in Prague, our own and managed for owners. We do only short-term rental and we do all of it: from photos to the statement. You do nothing.', 'o.t1': 'The same care as for our own flats, the same team, the same prices', 'o.t2': 'Money goes to you directly from Airbnb and Booking, we invoice only 15 %', 'o.t3': 'A revenue estimate for your flat within 24 hours, free and non-binding', 'o.cta': 'Get a revenue estimate', 'o.portal': 'Owner portal preview', 'o.s1': 'apartments managed and operated', 'o.s2': 'guest rating · Superhost', 'o.s3': 'guest reviews', 'o.s4': 'the only fee, no flat charges', 'o.y.h2': 'And what do you do?', 'o.y.p': 'Almost nothing. Three things stay with the owner, we help with everything else.', 'o.y1h': 'A flat ready to rent', 'o.y1p': 'A furnished flat, household and liability insurance, utilities and internet. Whatever is missing, we recommend and buy for you at cost.', 'o.y2h': 'Host registration', 'o.y2p': 'Notification to the district and building consent where the rules require it. We prepare the forms, you just sign.', 'o.y3h': 'Watch the portal', 'o.y3p': 'Occupancy, bookings, cleanings and statements online any time. Block your own stay with one click.', 'o.m.h2': 'Two ways to work together', 'o.m.p': 'Most owners choose management for 15 %. For selected flats we can also offer a fixed rent.', 'o.m1t': 'Recommended', 'o.m1h': 'Management for 15 %', 'o.m1p': 'Of what Airbnb and Booking pay you. Income grows with occupancy and season, you see every booking. No flat fees, 2-month notice, first 90 days as a trial.', 'o.m1c': 'Get a revenue estimate', 'o.m2t': 'Selected flats', 'o.m2h': 'Guaranteed rent', 'o.m2pr': 'fixed amount', 'o.m2p': 'The same amount every month regardless of occupancy; we run the flat at our own risk. Offered after a visit for flats in a good location and condition. We tell you the rent at the meeting.', 'o.m2c': 'Ask about the rent', 'o.how.p': 'Usually 2 to 3 weeks from the visit to the first listing going live.', 'o.faq.h2': 'What owners ask', 'o.f.p': 'Just your name and phone. We ask about the flat, send a revenue estimate and arrange a visit. No obligation.',
     'o.calc': 'What your flat can earn', 'o.calc.note': 'Indicative monthly income after the Airbnb and Booking commission. We send a precise estimate for your flat within 24 hours. Cleaning is paid by the guest, no monthly fees.',
     'o.w.h2': 'Everything that is in the 15 %', 'o.w.p': 'The whole operation, not just handing over keys. None of it is charged separately.', 'o.how.h2': 'From the first meeting to the first payout', 'o.h1h': 'Visit and estimate', 'o.h1p': 'We come to see the flat and give you a realistic occupancy and price estimate based on our neighbouring apartments, not marketing.', 'o.h2h': 'Preparing the apartment', 'o.h2p': 'We recommend equipment, arrange a photographer, key box, lock and linen. All at cost, without our mark-up.', 'o.h3h': 'Going live', 'o.h3p': 'Airbnb, Booking and this website. Prices are set by season and tuned daily in the first weeks.', 'o.h4h': 'Payout and portal', 'o.h4p': 'Every month a statement with bookings, cleanings and fees. Money comes to you directly from the platforms; we invoice only our 15 %.',
+    'o.eye': 'For flat owners in Prague', 'o.h2b': 'Expensive mortgage? <span class="g">Let your flat pay it.</span>', 'o.p2': 'We take over short-term rental completely: guests, pricing, cleaning, maintenance and statements. Choose a guaranteed rent or management for 15 % of income. You do nothing.', 'o.t4': 'Guaranteed rent: a fixed amount every month, even when the flat is empty',
+    'o.m.h2b': 'Certainty or higher income? Your choice.', 'o.m.pb': 'Both models mean the same for you: we look after the flat, you receive the money. The difference is who carries the occupancy risk.',
+    'o.m2tb': 'Maximum certainty', 'o.m2a': 'The same amount every month, also in winter and empty weeks', 'o.m2b': 'We carry the occupancy risk, cleaning and small repairs', 'o.m2c2': 'Your mortgage payment is covered in advance, not by season', 'o.m2pb': 'Offered after a visit for flats in a good location and condition. We name the rent at the meeting, based on the numbers of our flats in the same district.',
+    'o.m1tb': 'Higher income', 'o.m1a': 'Income grows with occupancy and season, typically more than a fixed rent', 'o.m1b2': 'Money goes directly from Airbnb and Booking to your account', 'o.m1c2': 'No flat fees, the first 90 days are a trial', 'o.m1pb': 'You see every booking, cleaning and statement online in the owner portal. 2-month notice.',
+    'o.pf.h2': 'Flats we already look after', 'o.pf.p': 'Our own and entrusted by owners, from studios to large family flats. Ratings are real Airbnb numbers.',
+    'o.pt.h2': 'Your numbers online, any time', 'o.pt.p': 'Every owner has a secured portal: day-by-day occupancy, Airbnb and Booking bookings, cleanings, city tax and the monthly statement with our invoice. Block your own stay with one tap.', 'o.pt.c': 'See the portal demo', 'o.pt.l': 'Sign in', 'o.pt.1': 'Income by month and outlook', 'o.pt.2': 'Occupancy calendar with guest names', 'o.pt.3': 'Statements and PDF download', 'o.pt.4': 'Your own costs and the net profit of the flat',
+    'f.int': 'I am interested in', 'f.int0': 'Not sure yet, advise me', 'f.int1': 'Guaranteed rent', 'f.int2': 'Management for 15 % of income',
+    'own.n1': 'What it earns', 'own.n2': 'Models', 'own.n3': 'Our flats', 'own.n4': 'How to start', 'own.cta': 'Get an estimate',
     'o.r.h2': 'Clear rules, no small print', 'o.f.h2': 'We call you within 24 hours',
     'p.h2': 'Your numbers online, any time', 'p.p': 'Every owner has a secured page: day-by-day occupancy, Airbnb and Booking reservations, cleanings, city tax and the monthly statement with our fee. Access is protected by the PIN we gave you.', 'p.note': 'Prospective owners: we are happy to show a demo portal with anonymised data at a meeting.',
     'ft.p': 'Byt a host · B&H. Apartments in Prague run by us, and short-term rental management for owners.', 'ft.guests': 'For guests', 'ft.terms': 'Booking terms', 'ft.owners': 'For owners', 'ft.mgmt': 'Management for 15 %', 'ft.inq': 'Inquiry', 'ft.contact': 'Contact', 'ft.write': 'Write to us', 'ft.cp': 'Prices in CZK incl. VAT. City tax 50 CZK per person per night according to the Prague ordinance.',
@@ -296,14 +306,25 @@
     <h3>Contract</h3><ul><li>Open-ended management agreement with a 2-month notice period, always completing already confirmed stays.</li><li>The first 90 days are a trial: if occupancy or the cooperation does not suit you, we part without penalties.</li><li>Income tax filing stays with the owner; the portal documents are sufficient for it.</li></ul><p style="font-size:12px;color:var(--mut)">Version 1 · 12 Oct 2026. The exact contract wording is provided before signing.</p>`,
   };
   SLUZBY.ru = RU.SLUZBY || SLUZBY.en; PRAVIDLA.ru = RU.PRAVIDLA || PRAVIDLA.en;
+  function renderPortfolio() {
+    const g = $('#o-byty'); if (!g) return;
+    const list = verejne().slice().sort((a, b) => (b.recenzi_airbnb || 0) - (a.recenzi_airbnb || 0));
+    const vis = g.dataset.all ? list : list.slice(0, 8);
+    g.innerHTML = vis.map((b, k) => { const f = (b.fotky || []).slice(0, 6); return `<article class="ocard rv d${k % 3}"><div class="car"><div class="trk">${f.map((p, i) => `<div><img src="${img(p, true)}" alt="${esc(b.nazev)}" ${i ? 'loading="lazy"' : ''}></div>`).join('')}</div>${f.length > 1 ? `<button class="nb p" type="button" aria-label="${L3('Předchozí foto', 'Previous photo', 'Предыдущее фото')}"><svg class="ico"><use href="#i-left"/></svg></button><button class="nb n" type="button" aria-label="${L3('Další foto', 'Next photo', 'Следующее фото')}"><svg class="ico"><use href="#i-right"/></svg></button><div class="dots">${f.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}</div>
+      <div class="bd"><h3>${esc(b.nazev)}</h3><div class="meta">${esc(oblastName(oblastKey(b)))} · ${b.loznice} ${t('bedroom')} · ${b.hoste} ${t('guests')}</div>${b.rating_airbnb ? `<div class="rt"><span class="star">${STAR}</span>${b.rating_airbnb.toFixed(2)} <small>· ${b.recenzi_airbnb} ${t('reviews')}</small></div>` : `<div class="rt"><small>${L3('Nově v nabídce', 'New listing', 'Новый объект')}</small></div>`}</div></article>`; }).join('');
+    $$('.ocard', g).forEach(initCar); watchRv(g);
+    let more = $('#o-byty-more'); if (!more) { more = document.createElement('div'); more.id = 'o-byty-more'; more.className = 'ogrid-more'; g.after(more); }
+    more.innerHTML = list.length > vis.length ? `<button class="btn ghost" type="button">${L3('Zobrazit všech', 'Show all', 'Показать все')} ${list.length}</button>` : '';
+    const bt = $('button', more); if (bt) bt.onclick = () => { g.dataset.all = '1'; renderPortfolio(); };
+  }
   function renderOwnerBlocks() {
     const ICONS = ['i-spark', 'i-tag', 'i-card', 'i-chat', 'i-broom', 'i-wrench', 'i-shield', 'i-doc']; const g = $('#o-sluzby'); if (g) { g.innerHTML = SLUZBY[LANG].map(([h, p], i) => `<div class="rv d${i % 3}"><div class="ic"><svg class="ico" style="width:22px;height:22px"><use href="#${ICONS[i]}"/></svg></div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join(''); watchRv(g); }
     const r = $('#o-pravidla'); if (r) r.innerHTML = PRAVIDLA[LANG];
-    renderOdhad();
+    renderOdhad(); renderPortfolio();
   }
   /* odhad vydelku pro majitele (18.10.2026): dispozice dava rozpeti, POLOHA NA MAPE (zony kolem Staromestskeho namesti) a vybaveni posunuji v nem.
      Zony: S = cerveny kruh 1,3 km (srdce Prahy), A = fialovy oval 3,8 × 2,3 km (sirsi centrum), B = zlaty oval 5,8 × 3,8 km (dobra dostupnost), mimo = C. */
-  const EST = { disp: '2kk', f: {}, bod: { lat: 50.0755, lon: 14.4378 }, adresa: 'náměstí Míru' };
+  const EST = { disp: '2kk', f: {}, spl: 0, bod: { lat: 50.0755, lon: 14.4378 }, adresa: 'náměstí Míru' };
   const EST_RNG = { '1kk': [30000, 50000], '2kk': [40000, 60000], '3kk': [50000, 70000], '4kk': [60000, 100000] };
   const EST_LVL = { cs: ['Dobré', 'Velmi dobré', 'Skvělé', 'Excelentní'], en: ['Good', 'Very good', 'Great', 'Excellent'], ru: ['Хорошо', 'Очень хорошо', 'Отлично', 'Превосходно'] };
   const EST_BYT = [['balkon', 'Balkon nebo terasa', 'Balcony or terrace', 3, 5], ['park', 'Parkování', 'Parking', 5, 7], ['klima', 'Klimatizace', 'Air conditioning', 2, 3], ['vytah', 'Výtah', 'Lift', 1, 2], ['novy', 'Po rekonstrukci, nově zařízený', 'Renovated, newly furnished', 3, 5]];
@@ -343,6 +364,8 @@
         const tvar = z.z === 'S' ? L.circle(z.stred, { radius: z.a * 1000 }) : L.polygon(ovalBody(z));
         tvar.options.interactive = false; tvar.setStyle({ color: z.barva, weight: z.z === 'B' ? 2 : 3, dashArray: z.z === 'B' ? '6 6' : null, fillColor: z.barva, fillOpacity: z.z === 'S' ? .10 : .05 }).addTo(MAPA);
       }
+      const nas = L.divIcon({ className: 'est-nas', html: '<span></span>', iconSize: [9, 9], iconAnchor: [4.5, 4.5] });
+      for (const b of verejne()) if (b.geo && b.geo.lat) L.marker([b.geo.lat, b.geo.lon], { interactive: false, keyboard: false, icon: nas }).addTo(MAPA);
       L.marker(STARE_MESTO, { interactive: false, icon: L.divIcon({ className: 'est-sm', html: '<span></span>', iconSize: [8, 8], iconAnchor: [4, 4] }) }).addTo(MAPA);
       const ikona = L.divIcon({ className: 'est-pin', html: '<span></span>', iconSize: [18, 18], iconAnchor: [9, 9] });
       MARK = L.marker([EST.bod.lat, EST.bod.lon], { draggable: true, icon: ikona, keyboard: true, title: 'Váš byt' }).addTo(MAPA);
@@ -385,14 +408,15 @@
       <span class="lab">${L3('Kde je byt? Klepněte do mapy nebo vyhledejte', 'Where is the flat? Tap the map or search', 'Где квартира? Нажмите на карту или найдите адрес')}</span>
       <form class="hledej" id="est-hledej"><div class="ac"><input id="est-adr" placeholder="${L3('začněte psát, např. Vinohradská 12', 'e.g. Vinohradská 12', 'например, Vinohradská 12')}" value="${esc(EST.adresa)}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="est-nav"><ul id="est-nav" role="listbox" hidden></ul></div><button type="submit">${L3('Najít', 'Find', 'Найти')}</button></form>
       <div id="est-mapa"></div>
-      <div class="zony">${ZONY.map(z => `<span><i style="border-color:${z.barva};background:${z.barva}22"></i>${esc(L3(z.cs, z.en, z.ru))}</span>`).join('')}<span><i style="border-color:#9aa5a0"></i>${L3('C · mimo centrum', 'C · outside', 'C · за центром')}</span></div>
+      <div class="zony">${ZONY.map(z => `<span><i style="border-color:${z.barva};background:${z.barva}22"></i>${esc(L3(z.cs, z.en, z.ru))}</span>`).join('')}<span><i style="border-color:#9aa5a0"></i>${L3('C · mimo centrum', 'C · outside', 'C · за центром')}</span><span class="nas"><i></i>${L3('naše byty', 'our flats', 'наши квартиры')}</span></div>
       <div class="zinfo" id="est-zinfo"></div>
       <span class="lab">${L3('Byt má', 'The flat has', 'В квартире есть')}</span>
       <div class="checks">${EST_BYT.map(([k, c, e, lo, hi], i) => chk(k, c, e, i === 4, lo, hi)).join('')}</div>
       <div class="score"><span>${L3('Skóre lokality pro pronájem', 'Rental location score', 'Оценка локации для аренды')} <b id="est-lvl"></b></span><span class="meter" id="est-meter"><i></i><i></i><i></i><i></i></span></div>
       <div class="row"><div><span class="lab" style="margin:0">${L3('Odhad příjmu měsíčně', 'Estimated income / month', 'Ожидаемый доход в месяц')}</span><output id="est-gross" class="num"></output></div><div><span class="lab" style="margin:0">${L3('Zůstane vám po 15 %', 'You keep after 15 %', 'Вам остаётся после 15 %')}</span><output id="est-net" class="num" style="color:var(--ok)"></output></div></div>
       <div class="bar"><i id="est-bar"></i></div><div class="barl"><span id="est-min"></span><span id="est-rl"></span><span id="est-max"></span></div>
-      <p class="cmp" id="calc-cmp"></p>`;
+      <p class="cmp" id="calc-cmp"></p>
+      <div class="hyp"><label for="est-spl">${L3('Vaše měsíční splátka hypotéky', 'Your monthly mortgage payment', 'Ваш ежемесячный платёж по ипотеке')}<input id="est-spl" inputmode="numeric" autocomplete="off" placeholder="${L3('např. 25 000', 'e.g. 25,000', 'напр. 25 000')}" value="${EST.spl ? EST.spl.toLocaleString('cs-CZ') : ''}"></label><div class="pk" id="est-pk"></div></div>`;
     mapaDo($('#est-mapa'));
     $$('#est-disp button').forEach(b => b.onclick = () => { EST.disp = b.dataset.v; renderOdhad(); });
     $('#est-hledej').onsubmit = e => { e.preventDefault(); const prvni = NAV[0]; if (prvni && !$('#est-nav').hidden) vyberNavrh(prvni); else hledejAdresu($('#est-adr').value); };
@@ -402,6 +426,7 @@
     inp.onkeydown = e => { if (ul.hidden) return; const li = [...ul.children]; if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); akt = (akt + (e.key === 'ArrowDown' ? 1 : -1) + li.length) % li.length; li.forEach((x, i) => x.setAttribute('aria-selected', i === akt)); } else if (e.key === 'Enter' && akt >= 0) { e.preventDefault(); vyberNavrh(NAV[akt]); } else if (e.key === 'Escape') zavri(); };
     inp.onblur = () => setTimeout(zavri, 180);
     $$('#est input[data-f]').forEach(c => c.onchange = () => { EST.f[c.dataset.f] = c.checked; spocitejOdhad(); });
+    $('#est-spl').oninput = e => { EST.spl = +(e.target.value.replace(/\D/g, '')) || 0; spocitejOdhad(); };
     spocitejOdhad();
   }
   function spocitejOdhad() {
@@ -417,9 +442,19 @@
     $$('#est-meter i').forEach((i, k) => i.classList.toggle('on', k <= lvl));
     const zi = $('#est-zinfo'); if (zi) zi.innerHTML = (L3('Zóna ', 'Zone ', 'Зона ')) + `<b>${esc(L3(z.cs, z.en, z.ru))}</b> · ${km.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} km ${L3('od Staroměstského náměstí', 'from Old Town Square', 'от Староместской площади')}${EST.adresa ? ' · ' + esc(EST.adresa) : ''}`;
     $('#est-gross').textContent = `${tis(lo)} – ${tis(hi)}`;
+    EST.txt = `${EST.disp[0]}+kk, zóna ${z.z}${EST.adresa ? ' (' + EST.adresa + ')' : ''}${Object.keys(EST.f).filter(k => EST.f[k]).length ? ', ' + Object.keys(EST.f).filter(k => EST.f[k]).join('/') : ''}, odhad ${tis(lo)}–${tis(hi)}/měs.${EST.spl ? ', splátka hypotéky ' + kc(EST.spl) : ''}`;
     $('#est-net').textContent = `${tis(r1000(lo * .85))} – ${tis(r1000(hi * .85))}`;
     const top = mx + BONUS_MAX, sp2 = top - mn, bar = $('#est-bar'); bar.style.left = ((lo - mn) / sp2 * 100) + '%'; bar.style.width = Math.max(4, (hi - lo) / sp2 * 100) + '%';
     $('#est-min').textContent = kc(mn); $('#est-max').textContent = kc(top); $('#est-rl').textContent = `${EST.disp[0]}+kk · ${L3('zóna', 'zone', 'зона')} ${z.z}`;
+    const pk = $('#est-pk');
+    if (pk) {
+      const n1 = r1000(lo * .85), n2 = r1000(hi * .85);
+      if (!EST.spl) pk.innerHTML = L3('Zadejte splátku a ukážeme, jakou část by podle odhadu pokryl čistý příjem z pronájmu.', 'Enter your payment and we show what share the estimated net rental income would cover.', 'Введите платёж, и мы покажем, какую часть покроет ожидаемый чистый доход от аренды.');
+      else { const a = Math.round(n1 / EST.spl * 100), z = Math.round(n2 / EST.spl * 100);
+        pk.innerHTML = L3(`Čistý příjem podle odhadu pokryje <b>${a}–${z} %</b> splátky ${kc(EST.spl)}.`, `The estimated net income covers <b>${a}–${z} %</b> of your ${kc(EST.spl)} payment.`, `Ожидаемый чистый доход покроет <b>${a}–${z} %</b> платежа ${kc(EST.spl)}.`)
+          + L3(' Chcete jistotu bez ohledu na sezónu? Zeptejte se na garantovaný nájem.', ' Want certainty regardless of season? Ask about a guaranteed rent.', ' Хотите надёжности независимо от сезона? Спросите о гарантированной аренде.')
+          + `<div class="pkbar"><i style="width:${Math.min(100, z)}%"></i></div><small style="display:block;margin-top:6px;color:var(--mut)">${L3('Orientační odhad, přesná čísla pro váš byt pošleme do 24 hodin.', 'Indicative estimate, exact numbers for your flat within 24 hours.', 'Ориентировочная оценка, точные цифры пришлём в течение 24 часов.')}</small>`; }
+    }
     const mid = (lo + hi) / 2, c = $('#calc-cmp');
     if (c) c.innerHTML = L3(`U správce s 20 % + DPH by vám zůstalo ${kc(mid * .758)}, tedy <b>o ${kc(mid * .092)} měsíčně méně</b>. Za rok ${kc(mid * .092 * 12)}.`, `With a manager charging 20 % + VAT you would keep ${kc(mid * .758)}, that is <b>${kc(mid * .092)} less per month</b>. ${kc(mid * .092 * 12)} a year.`, `При управляющем за 20 % + НДС вам осталось бы ${kc(mid * .758)}, то есть <b>на ${kc(mid * .092)} меньше в месяц</b>. ${kc(mid * .092 * 12)} в год.`);
   }
@@ -451,7 +486,7 @@
     f.onsubmit = async e => { e.preventDefault(); const fd = new FormData(f), btn = f.querySelector('button'), m = $(id + '-msg'); btn.disabled = true; const ok = await sb(table, map(fd)); m.innerHTML = `<div class="msg ${ok ? 'ok' : 'bad'}">${ok ? t(id === '#f-majitel' ? 'sent2' : 'sent') : t('err')}</div>`; if (ok) f.reset(); btn.disabled = false; };
   }
   bindForm('#f-kontakt', 'web_poptavka', fd => ({ jmeno: fd.get('jmeno'), email: fd.get('email'), telefon: fd.get('telefon'), zprava: '[' + fd.get('tema') + '] ' + fd.get('zprava'), jazyk: LANG, stav_bytu: 'kontakt' }));
-  bindForm('#f-majitel', 'web_poptavka', fd => ({ jmeno: fd.get('jmeno'), email: fd.get('email') || '', telefon: fd.get('telefon'), adresa: fd.get('adresa') || '', dispozice: fd.get('dispozice') || '', stav_bytu: fd.get('stav_bytu') || 'zavolat', zprava: fd.get('zprava') || 'Prosím o zavolání (rychlý formulář).', jazyk: LANG }));
+  bindForm('#f-majitel', 'web_poptavka', fd => ({ jmeno: fd.get('jmeno'), email: fd.get('email') || '', telefon: fd.get('telefon'), adresa: fd.get('adresa') || '', dispozice: fd.get('dispozice') || '', stav_bytu: fd.get('stav_bytu') || 'zavolat', zprava: `[zájem: ${fd.get('zajem') || 'nevím'}] ` + (fd.get('zprava') || 'Prosím o zavolání (rychlý formulář).') + (EST.txt ? ` · Kalkulačka: ${EST.txt}` : '') + (OWN ? ' · z webu /majitele/' : ''), jazyk: LANG }));
 
   /* ---------- portal majitele: login (cislo klienta + heslo) -> desifrovani PIN stranky VELINu primo v prohlizeci ---------- */
   let SESSION = null;
@@ -502,7 +537,10 @@
     if (!(window.crypto && crypto.subtle)) { if (err) err.innerHTML = L3('Přihlášení funguje jen přes zabezpečené spojení. Otevřete <a href="https://bytahost.cz/#/login">https://bytahost.cz</a>.', 'Sign-in works only over a secure connection. Open <a href="https://bytahost.cz/#/login">https://bytahost.cz</a>.', 'Вход работает только через защищённое соединение. Откройте <a href="https://bytahost.cz/#/login">https://bytahost.cz</a>.'); return false; }
     if (!u || !(CFG.portaly || {})[u.key]) { if (!auto && err) err.textContent = t('lbad'); return false; }
     let gate;
-    try { const r = await fetch(CFG.portaly[u.key], { cache: 'no-store' }); if (!r.ok) throw new Error('http'); gate = await r.text(); } catch (e) { if (!auto && err) err.textContent = t('lnet'); return false; }
+    // 7.12.2026: cesta k portalu relativne ke koreni webu, aby prihlaseni fungovalo i v zaloze (anticmovie.github.io/velin/web/)
+    const sApp = document.querySelector('script[src*="assets/app.js"]');
+    const pUrl = String(CFG.portaly[u.key]).replace(/^\//, sApp ? sApp.src.replace(/assets\/app\.js.*$/, '') : '/');
+    try { const r = await fetch(pUrl, { cache: 'no-store' }); if (!r.ok) throw new Error('http'); gate = await r.text(); } catch (e) { if (!auto && err) err.textContent = t('lnet'); return false; }
     try {
       const html = await unlockBlob(gate, pwd);
       SESSION = { num: String(num).trim(), key: u.key };
@@ -525,6 +563,7 @@
     const h = (location.hash || '#/').slice(1); const [pathQ, anchor] = h.split('#'); const path = pathQ.split('?')[0];
     const pages = { '/': 'home', '/majitele': 'majitele', '/login': 'login', '/portal': 'portal', '/podminky': 'podminky', '/ukazka': 'ukazka' };
     let page = pages[path] || (path.startsWith('/apartman/') ? 'detail' : 'home');
+    if (OWN && (page === 'home' || page === 'detail')) page = 'majitele';
     if (page === 'ukazka') { otevriUkazku(); return; }
     const wantPortal = page === 'portal'; if (wantPortal) page = 'login';
     ROUTE = { page, slug: path.split('/')[2] };
@@ -547,8 +586,20 @@
   vc.onclick = () => { if (v.paused) { v.play().catch(() => {}); vc.textContent = LANG === 'en' ? EN['hero.pause'] : 'Pozastavit video'; } else { v.pause(); vc.textContent = LANG === 'en' ? EN['hero.play'] : 'Přehrát video'; } };
   $('#rok').textContent = new Date().getFullYear();
 
+  function ownShell() {
+    if (!OWN) return;
+    $$('#nav > a').forEach(a => a.remove());
+    $('#navx').insertAdjacentHTML('afterend', `<a href="#/majitele#odhad" data-i="own.n1">Kolik vydělá</a><a href="#/majitele#modely" data-i="own.n2">Spolupráce</a><a href="#/majitele#portfolio" data-i="own.n3">Naše byty</a><a href="#/majitele#jak-zacit" data-i="own.n4">Jak začít</a><a href="#/login" data-i="nav.portal">Portál majitele</a>`);
+    $('#nav .lang').insertAdjacentHTML('afterend', `<a class="btn gold sm" href="#/majitele#poptavka" data-i="own.cta">Chci odhad</a>`);
+    $('.brand').setAttribute('href', '/');   // logo = hlavni web
+    const calc = $('.calc'); if (calc) calc.id = 'odhad';
+    const rec = $('#recenze'), slot = $('#o-recenze-slot'); if (rec && slot) slot.replaceWith(rec);
+    $$('a[href^="#/#"], a[href="#/"]').forEach(a => a.setAttribute('href', '/' + a.getAttribute('href')));   // odkazy pro hosty vedou na hlavni web
+    const v = $('#hv'); if (v) { v.removeAttribute('autoplay'); v.preload = 'none'; try { v.pause(); } catch (e) {} }
+    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return; e.preventDefault(); const h = a.getAttribute('href'); if (location.hash === h) route(); else location.hash = h; });
+  }
   /* ---------- init ---------- */
-  function init() { trust(); applyLang(); route(); watchRv(); dateHints(); }
+  function init() { ownShell(); trust(); applyLang(); route(); watchRv(); dateHints(); }
   if (window.BYTY && window.BYTY.byty && window.BYTY.byty.length) init();
   else fetch('data/byty.json').then(r => r.json()).then(d => { window.BYTY = d; B = d; init(); }).catch(() => init());
 })();

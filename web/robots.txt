@@ -1,4 +1,54 @@
+# Vyhledavace i AI asistenti (ChatGPT, Claude, Perplexity, Gemini) jsou vitani.
+User-agent: GPTBot
+Allow: /
+Disallow: /_zdroje/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /_zdroje/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /_zdroje/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /_zdroje/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /_zdroje/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /_zdroje/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /_zdroje/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /_zdroje/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /_zdroje/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /_zdroje/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /_zdroje/
+
+User-agent: CCBot
+Allow: /
+Disallow: /_zdroje/
+
 User-agent: *
 Allow: /
 Disallow: /_zdroje/
+
 Sitemap: https://bytahost.cz/sitemap.xml
