@@ -1,5 +1,5 @@
 ﻿window.DASHBOARD_DATA = {
-    "generated":  "2026-10-27 11:20",
+    "generated":  "2026-12-09 23:21",
     "summary":  {
                     "total":  11,
                     "local":  11,
@@ -214,7 +214,7 @@
                                      "uncommitted":  0,
                                      "ahead":  0,
                                      "behind":  3,
-                                     "lastCommit":  "4 months ago | Add improvement agent + v6.3 arrivals bot"
+                                     "lastCommit":  "6 months ago | Add improvement agent + v6.3 arrivals bot"
                                  },
                          "deps":  {
                                       "manager":  "",
@@ -225,7 +225,7 @@
                                        "hasBuild":  false,
                                        "hasTest":  false
                                    },
-                         "todos":  8,
+                         "todos":  9,
                          "status":  {
                                         "adam":  "ok",
                                         "klara":  "na",
@@ -282,7 +282,7 @@
                                      "uncommitted":  0,
                                      "ahead":  0,
                                      "behind":  0,
-                                     "lastCommit":  "5 months ago | P┼Öid├íny UI/UX skilly: ui-ux-pro-max, ui-styling, design-system, frontend-design (ofici├íln├¡ Anthropic)"
+                                     "lastCommit":  "6 months ago | Přidány UI/UX skilly: ui-ux-pro-max, ui-styling, design-system, frontend-design (oficiální Anthropic)"
                                  },
                          "deps":  {
                                       "manager":  "",
@@ -316,7 +316,7 @@
                                      "uncommitted":  0,
                                      "ahead":  0,
                                      "behind":  0,
-                                     "lastCommit":  "8 weeks ago | vypnout hlidani n8n: na instanci uz nezustal zadny aktivni workflow"
+                                     "lastCommit":  "3 months ago | vypnout hlidani n8n: na instanci uz nezustal zadny aktivni workflow"
                                  },
                          "deps":  {
                                       "manager":  "",
@@ -452,7 +452,7 @@
                                      "uncommitted":  0,
                                      "ahead":  0,
                                      "behind":  0,
-                                     "lastCommit":  "5 months ago | projekt-byty: archiv automatizaci (scrubnuty token, credentials mimo git)"
+                                     "lastCommit":  "6 months ago | projekt-byty: archiv automatizaci (scrubnuty token, credentials mimo git)"
                                  },
                          "deps":  {
                                       "manager":  "",
@@ -486,7 +486,7 @@
                                      "uncommitted":  0,
                                      "ahead":  0,
                                      "behind":  0,
-                                     "lastCommit":  "5 months ago | Scout agent v2 + c├¡len├⌐ texty: popt├ívka po recenz├¡ch vs hleda─ìi p┼Öiv├╜d─¢lku"
+                                     "lastCommit":  "6 months ago | Scout agent v2 + cílené texty: poptávka po recenzích vs hledači přivýdělku"
                                  },
                          "deps":  {
                                       "manager":  "npm",
@@ -552,9 +552,9 @@
                                      "isRepo":  true,
                                      "branch":  "master",
                                      "uncommitted":  1,
-                                     "ahead":  0,
-                                     "behind":  23,
-                                     "lastCommit":  "8 weeks ago | cloud jede jen v pohotovosti: dokud tluce tep PC, nesaha na Telegram digest ani na Supabase kartu"
+                                     "ahead":  1,
+                                     "behind":  121,
+                                     "lastCommit":  "6 weeks ago | cloud hlida tep ruciteli dat (portaly majitelu, Poke): denni sken probehl + data sedi"
                                  },
                          "deps":  {
                                       "manager":  "",
@@ -576,59 +576,57 @@
                      }
                  ],
     "usage":  {
-                  "generatedAt":  "2026-10-27T10:00:06.5552314+00:00",
+                  "generatedAt":  "2026-12-09T22:00:05.7218065+00:00",
                   "session5h":  {
-                                    "total":  38123331,
-                                    "input":  1412,
-                                    "output":  186922,
-                                    "cache_c":  1542828,
-                                    "cache_r":  36392169,
-                                    "count":  83,
-                                    "pct":  27.7
+                                    "total":  12597609,
+                                    "input":  402,
+                                    "output":  121037,
+                                    "cache_c":  1026603,
+                                    "cache_r":  11449567,
+                                    "count":  144,
+                                    "pct":  9.2
                                 },
                   "weekly7d":  {
-                                   "total":  488694123,
-                                   "count":  1382,
-                                   "pct":  39.2
+                                   "total":  78067650,
+                                   "count":  916,
+                                   "pct":  6.3
                                },
                   "sonnet5h":  {
-                                   "total":  528523,
-                                   "count":  7,
-                                   "pct":  4.8
+                                   "total":  580029,
+                                   "count":  4,
+                                   "pct":  7.9
                                },
                   "sonnet7d":  {
-                                   "total":  7052956,
-                                   "count":  106
+                                   "total":  11681188,
+                                   "count":  92
                                },
-                  "burnRatePerH":  7624666,
-                  "burnRatePerDay":  182991984,
+                  "burnRatePerH":  2519522,
+                  "burnRatePerDay":  60468528,
                   "forecast":  {
                                    "session":  {
-                                                   "remaining":  99350716,
+                                                   "remaining":  124876438,
                                                    "hoursToLimit":  null,
                                                    "willHit":  false,
-                                                   "etaText":  "stabilni - pri tomto tempu se okno ustali na ~28% limitu"
+                                                   "etaText":  "stabilni - pri tomto tempu se okno ustali na ~9% limitu"
                                                },
                                    "weekly":  {
-                                                  "remaining":  757879965,
-                                                  "hoursToLimit":  99.4,
-                                                  "etaIso":  "2026-10-31 14:25",
-                                                  "etaText":  "za 99 h (\u003e2 dny)",
+                                                  "remaining":  1168506438,
+                                                  "hoursToLimit":  463.8,
+                                                  "etaIso":  "2026-12-29 06:55",
+                                                  "etaText":  "za 464 h (\u003e2 dny)",
                                                   "willHit":  true
                                               }
                                },
                   "calibrated":  true,
                   "calibration":  {
-                                      "ageDays":  132.7,
+                                      "ageDays":  176.2,
                                       "stale":  true,
                                       "staleDays":  7,
                                       "calibratedAt":  "2026-06-16T17:18:19.0062064+00:00"
                                   },
                   "urgency":  "warn",
                   "alerts":  [
-                                 "POZOR: 69% spotreby z dlouhych sessions (8h+)",
-                                 "DRAHY PROVOZ: 94% spotreby pri kontextu \u003e150k - /compact mid-task setri tokeny",
-                                 "KALIBRACE STARA 132.7 dni - opis aktualni % z /model a spust: agent-usage.ps1 -Calibrate -SessionPct \u003cN\u003e -WeeklyPct \u003cN\u003e -SonnetPct \u003cN\u003e"
+                                 "KALIBRACE STARA 176.2 dni - opis aktualni % z /model a spust: agent-usage.ps1 -Calibrate -SessionPct \u003cN\u003e -WeeklyPct \u003cN\u003e -SonnetPct \u003cN\u003e"
                              ],
                   "limits":  {
                                  "session":  137474047,
@@ -639,37 +637,37 @@
                              },
                   "modelBreakdown":  [
                                          {
-                                             "model":  "claude-fable-5-1",
-                                             "total":  33441931,
-                                             "output":  82558,
-                                             "count":  44
+                                             "model":  "claude-opus-5-5",
+                                             "total":  5980042,
+                                             "output":  17267,
+                                             "count":  36
                                          },
                                          {
-                                             "model":  "claude-opus-4-8",
-                                             "total":  3667651,
-                                             "output":  46210,
-                                             "count":  22
-                                         },
-                                         {
-                                             "model":  "claude-sonnet-5",
-                                             "total":  528523,
-                                             "output":  7934,
-                                             "count":  7
+                                             "model":  "claude-fable-5",
+                                             "total":  5394978,
+                                             "output":  39772,
+                                             "count":  89
                                          },
                                          {
                                              "model":  "claude-haiku-4-5-20251001",
-                                             "total":  485226,
-                                             "output":  50220,
-                                             "count":  10
+                                             "total":  642560,
+                                             "output":  58747,
+                                             "count":  15
+                                         },
+                                         {
+                                             "model":  "claude-sonnet-5",
+                                             "total":  580029,
+                                             "output":  5251,
+                                             "count":  4
                                          }
                                      ],
                   "quality":  {
-                                  "longSessionPct":  69,
-                                  "longSessionTok":  337505146,
-                                  "sessionsLong":  2,
-                                  "sessionsTotal":  361,
-                                  "highCtxPct":  94,
-                                  "highCtxTok":  458344069,
+                                  "longSessionPct":  44,
+                                  "longSessionTok":  34405034,
+                                  "sessionsLong":  1,
+                                  "sessionsTotal":  633,
+                                  "highCtxPct":  41,
+                                  "highCtxTok":  32127297,
                                   "longThresholdH":  8,
                                   "ctxThreshold":  150000
                               }
