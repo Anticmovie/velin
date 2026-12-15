@@ -288,6 +288,15 @@
       ${bez ? `<p class="pa-note">U položek bez faktury (např. práce fotografa, úklid) doklad doplníme, jakmile ho dostaneme.</p>` : ''}</section>`;
   }
   /* ---------- faktury za správu (9.11.2026): vystavené faktury Gorents, PDF ke stažení kdykoli (D.doklady typ faktura_sprava) ---------- */
+  // 15.12.2026: upozornění na neuhrazené měsíce správy (uhrazeno.json → D.neuhrazeno); částka = řádky měsíce bez jednorázového zahájení, u vystavené faktury její částka a splatnost
+  function neuhrazenoBox(D) {
+    const M = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+    return (D.neuhrazeno || []).map(mes => {
+      const f = (D.doklady || []).find(x => x.typ === 'faktura_sprava' && x.obdobi === mes);
+      const s = f && f.castka != null ? f.castka : D.byty.reduce((t, b) => { const r = b.radky.find(x => x.mes === mes); return r ? t + (r.provize || 0) + (r.uklid || 0) + (r.prani || 0) + (r.extra || []).filter(e => e.typ !== 'zahajeni').reduce((a, e) => a + (e.castka || 0), 0) : t; }, 0);
+      return s > 0 ? `<div class="pa-neuhr" role="status"><div><b>${esc(M[+mes.slice(5, 7) - 1][0].toUpperCase() + M[+mes.slice(5, 7) - 1].slice(1) + ' ' + mes.slice(0, 4))}: správa zatím není uhrazená</b><span>${f ? `Faktura ${esc(f.cislo)}${f.splatnost ? ', splatnost ' + esc(fmtD(f.splatnost) + f.splatnost.slice(0, 4)) : ''}` : 'Vyúčtování správy za tento měsíc'}</span></div><strong>${kc(s)}</strong></div>` : '';
+    }).join('');
+  }
   function fakturySekce(D) {
     const f = (D.doklady || []).filter(x => x.typ === 'faktura_sprava').sort((a, b) => String(b.cislo).localeCompare(String(a.cislo)));
     if (!f.length) return '';
@@ -411,7 +420,8 @@
 
   /* ---------- hlavní render ---------- */
   // 30.10.2026: styly řádku zahájení, karty nákupů a tlačítek faktur (tady, ať stačí nahrát jen portal.js)
-  const CSS2 = '.pa-dok{border:1.5px solid var(--line-2);background:#fff;color:var(--green);font:inherit;font-size:11.5px;font-weight:800;border-radius:8px;padding:3px 9px;margin-left:6px;cursor:pointer;white-space:nowrap}.pa-dok:hover{border-color:var(--green)}.pa-dok:disabled{opacity:.6;cursor:wait}' +
+  const CSS2 = '.pa-neuhr{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#FFF4E0;border:1.5px solid #E3B15B;border-radius:14px;padding:14px 18px;margin:0 0 16px;color:#5A3D08}.pa-neuhr b{display:block}.pa-neuhr span{font-size:13.5px}.pa-neuhr strong{font-size:20px;white-space:nowrap}' +
+    '.pa-dok{border:1.5px solid var(--line-2);background:#fff;color:var(--green);font:inherit;font-size:11.5px;font-weight:800;border-radius:8px;padding:3px 9px;margin-left:6px;cursor:pointer;white-space:nowrap}.pa-dok:hover{border-color:var(--green)}.pa-dok:disabled{opacity:.6;cursor:wait}' +
     '.pa-table tr.pa-zah td{background:var(--mint);border-top:2px solid var(--line-2)}.pa-table tr.pa-zah td:first-child{text-align:left}.pa-table tr.pa-zah em{font-style:normal;font-size:11.5px;color:var(--mut);font-weight:600;margin-left:4px}' +
     '.pa-detin span .pa-dok{margin:4px 0 0;align-self:flex-start}.pa-nkh{margin:18px 0 6px;font-size:15px}.pa-nkh small{font-weight:600;color:var(--mut);font-size:12.5px;margin-left:6px}' +
     '.pa-table.pa-nk td:nth-child(2){text-align:left;white-space:normal;min-width:220px}.pa-table.pa-nk th:nth-child(2){text-align:left}.pa-table.pa-nk td small{display:block;color:var(--mut);font-size:12px;font-weight:500;line-height:1.35;margin-top:2px}.pa-table.pa-nk td:first-child{color:var(--mut);font-size:13px}.pa-table.pa-nk .pa-dok{margin:0}';
@@ -434,6 +444,7 @@
     root.innerHTML = `
     <div class="pa-head"><div><div class="pa-kick">Byt a host · data k ${esc(D.gen || D.dnes || '')}</div><h2>${esc(D.jmeno)}</h2></div></div>
     <nav class="pa-nav" aria-label="Sekce portálu"><a href="#pa-prehled">Přehled</a><a href="#pa-rez">Rezervace</a><a href="#pa-kal">Kalendář</a><a href="#pa-vyu">Vyúčtování</a>${(D.doklady || []).some(x => x.typ === 'faktura_sprava') ? '<a href="#pa-faktury">Faktury</a>' : ''}${(D.byty || []).some(b => b.radky.some(r => (r.extra || []).some(e => e.typ === 'zahajeni' || e.typ === 'nakup'))) ? '<a href="#pa-nakupy">Nákupy a faktury</a>' : ''}<a href="#pa-nak">Moje náklady</a><a href="#pa-blokcard">Blokace</a></nav>
+    ${neuhrazenoBox(D)}
     <div class="pa-filters pa-anchor" id="pa-prehled">${D.byty.length > 1 ? `<div class="pa-seg" id="pa-byt"><button type="button" class="${ST.byt === 'all' ? 'on' : ''}" data-v="all">Všechny byty</button>${D.byty.map(b => `<button type="button" class="${ST.byt === b.key ? 'on' : ''}" data-v="${esc(b.key)}">${esc(b.nazev)}</button>`).join('')}</div>` : ''}
       <div class="pa-seg" id="pa-obd"><button type="button" class="${ST.obd === 'rok' ? 'on' : ''}" data-v="rok">Letos</button><button type="button" class="${ST.obd === '12' ? 'on' : ''}" data-v="12">12 měsíců</button><button type="button" class="${ST.obd === 'minuly' ? 'on' : ''}" data-v="minuly">Minulý rok</button><button type="button" class="${ST.obd === 'vse' ? 'on' : ''}" data-v="vse">Vše</button></div>
       <div class="pa-range"><label>Od<select id="pa-od">${opt(ST.od)}</select></label><label>Do<select id="pa-do">${opt(ST.do)}</select></label></div></div>
