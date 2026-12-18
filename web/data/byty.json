@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-12-18T02:13",
+  "generated": "2026-12-18T02:27",
   "sleva_primo": 0.9,
   "mesto_kc": 50,
   "bytu": 22,
@@ -22,7 +22,7 @@
    "koupelny": 1.0,
    "rating_airbnb": 4.86,
    "recenzi_airbnb": 120,
-   "rating_booking": 8.0,
+   "rating_booking": 8,
    "recenzi_booking": 10,
    "fotky": [
     "assets/foto/florenc-1/01.jpg",
@@ -6463,7 +6463,7 @@
    "koupelny": 1.0,
    "rating_airbnb": 4.81,
    "recenzi_airbnb": 48,
-   "rating_booking": 8.0,
+   "rating_booking": 8,
    "recenzi_booking": 52,
    "fotky": [
     "assets/foto/slavojova/01.jpg",
@@ -10171,7 +10171,7 @@
    "koupelny": 1.0,
    "rating_airbnb": 4.97,
    "recenzi_airbnb": 30,
-   "rating_booking": 9.0,
+   "rating_booking": 9,
    "recenzi_booking": 29,
    "fotky": [
     "assets/foto/florenc-2/01.jpg",
@@ -12318,7 +12318,7 @@
    "koupelny": 1.0,
    "rating_airbnb": 4.81,
    "recenzi_airbnb": 26,
-   "rating_booking": 9.0,
+   "rating_booking": 9,
    "recenzi_booking": 48,
    "fotky": [
     "assets/foto/205/01.jpg",
