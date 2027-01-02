@@ -60,7 +60,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vi)}
 #paper .sum .tot{margin-top:6px;padding:12px 14px;background:#17171f;color:#fff;border-radius:10px;font-size:16px;font-weight:800;align-items:baseline}
 #paper .paid{margin-top:22px;display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;padding:14px 16px;border-radius:10px;background:#f0f8f3;color:#1d4d34}
 #paper .paid .ok{width:28px;height:28px;border-radius:50%;background:#1f7a4d;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
-#paper .paid b{display:block;font-size:12.5px}#paper .paid p{margin:2px 0 0}#paper .paid p+p{color:#3c6b52}
+#paper .paid b{display:block;font-size:12.5px}#paper .paid p{margin:2px 0 0}#paper .paid p+p{color:#3c6b52}#paper .paid.due{background:#f4f4f8;color:#17171f;grid-template-columns:1fr}#paper .paid.due p+p{color:#4a4a57}
 #paper .ft{margin-top:auto;padding-top:14px;border-top:1px solid #ececf2;color:#8b8b9a;font-size:10px;display:flex;justify-content:space-between;gap:12px}#paper .ft span:last-child{white-space:nowrap}
 #paper .ph{color:#b3b3c2;font-weight:400}
 @media screen and (max-width:900px){.wrap{grid-template-columns:1fr}.side{position:static}#paper{aspect-ratio:auto;padding:22px 18px}#paper .who{grid-template-columns:1fr;gap:16px}#paper .info{grid-template-columns:1fr 1fr}#paper .info>div:nth-child(3){border-left:0}#paper .info>div:nth-child(n+3){border-top:1px solid #e6e6ee}#paper .sum{width:100%}}
@@ -112,7 +112,8 @@ body.tisk{background:#fff}body.tisk .top,body.tisk .form,body.tisk .prevhd,body.
         <label>IČO<input id="o-ico"></label>
         <label>DIČ / VAT<input id="o-dic"></label>
         <label class="w">Adresa<input id="o-adresa"></label>
-        <label class="w">E-mail (sem se faktura pošle)<input id="o-email" type="email"></label>
+        <label>Telefon<input id="o-tel" type="tel"></label>
+        <label>E-mail (sem se faktura pošle)<input id="o-email" type="email"></label>
       </div>
     </section>
 
@@ -123,8 +124,9 @@ body.tisk{background:#fff}body.tisk .top,body.tisk .form,body.tisk .prevhd,body.
         <label>Příjezd<input id="p-od" type="date"></label>
         <label>Odjezd<input id="p-do" type="date"></label>
         <label>Číslo rezervace<input id="p-rez"></label>
-        <label>Uhrazeno přes<select id="p-plat"><option>Booking.com</option><option>Airbnb</option><option value="primo">přímá platba</option></select></label>
-        <label>Částka, kterou host zaplatil *<input id="p-castka" type="number" min="0" step="0.01" inputmode="decimal" placeholder="80"></label>
+        <label>Úhrada<select id="p-plat"><option>Booking.com</option><option>Airbnb</option><option value="primo">přímá platba</option><option value="prevod">bankovní převod (k úhradě)</option></select></label>
+        <label id="p-spl-l" hidden>Splatnost<input id="p-spl" type="date"></label>
+        <label>Částka celkem *<input id="p-castka" type="number" min="0" step="0.01" inputmode="decimal" placeholder="80"></label>
         <label>Měna<select id="p-mena"><option>EUR</option><option>CZK</option></select></label>
         <label>Datum vystavení<input id="p-datum" type="date"></label>
         <label>Datum uskut. plnění<input id="p-duzp" type="date"></label>
@@ -176,21 +178,25 @@ const fmtC=(n,m)=>(Math.round(n*100)/100).toLocaleString('cs-CZ',{minimumFractio
 const noci=(a,b)=>a&&b?Math.max(0,Math.round((new Date(b)-new Date(a))/864e5)):0;
 const T={
   cs:{fak:'Faktura',dd:'daňový doklad',no:'Číslo faktury',dod:'Dodavatel',odb:'Odběratel',vyst:'Datum vystavení',duzp:'Datum uskut. plnění',uhr:'Způsob úhrady',rez:'Rezervace',pop:'Popis',mn:'Množ.',cena:'Cena',ub:'Ubytování',noc:n=>n===1?'noc':n<5?'noci':'nocí',zak:'Základ',dph:'DPH',celU:'Celkem uhrazeno',neplatce:'Dodavatel není plátcem DPH.',ico:'IČO',dic:'DIČ',tel:'Telefon',mail:'E-mail',ucet:'Účet',iban:'IBAN',bank:'Bankovní spojení',
-      paidT:'Uhrazeno', paid:p=>`Faktura je již uhrazena prostřednictvím ${p}. Jedná se o opis dokladu – neplaťte.`, paidP:'Faktura je již uhrazena. Jedná se o opis dokladu – neplaťte.',vystavil:'Vystavil',uhrPres:p=>'uhrazeno přes '+p,uhrJen:'uhrazeno',uhrPresL:'Uhrazeno přes'},
+      paidT:'Uhrazeno', paid:p=>`Faktura je již uhrazena prostřednictvím ${p}. Jedná se o opis dokladu – neplaťte.`, paidP:'Faktura je již uhrazena. Jedná se o opis dokladu – neplaťte.',vystavil:'Vystavil',uhrPres:p=>'uhrazeno přes '+p,uhrJen:'uhrazeno',uhrPresL:'Uhrazeno přes',prevod:'Bankovní převod',spl:'Splatnost',celK:'Celkem k úhradě',kT:'K úhradě převodem',vs:'variabilní symbol',kP:'Při platbě uveďte číslo faktury jako variabilní symbol.'},
   en:{fak:'Invoice',dd:'tax document',no:'Invoice no.',dod:'Supplier',odb:'Customer',vyst:'Issue date',duzp:'Date of supply',uhr:'Payment',rez:'Booking ref.',pop:'Description',mn:'Qty',cena:'Price',ub:'Accommodation',noc:n=>n===1?'night':'nights',zak:'Tax base',dph:'VAT',celU:'Total paid',neplatce:'The supplier is not a VAT payer.',ico:'Reg. No.',dic:'VAT No.',tel:'Phone',mail:'E-mail',ucet:'Account',iban:'IBAN',bank:'Bank details',
-      paidT:'Paid', paid:p=>`This invoice has already been paid via ${p}. This is a copy of the invoice – no payment is due.`, paidP:'This invoice has already been paid. This is a copy of the invoice – no payment is due.',vystavil:'Issued by',uhrPres:p=>'paid via '+p,uhrJen:'paid',uhrPresL:'Paid via'}
+      paidT:'Paid', paid:p=>`This invoice has already been paid via ${p}. This is a copy of the invoice – no payment is due.`, paidP:'This invoice has already been paid. This is a copy of the invoice – no payment is due.',vystavil:'Issued by',uhrPres:p=>'paid via '+p,uhrJen:'paid',uhrPresL:'Paid via',prevod:'Bank transfer',spl:'Due date',celK:'Total due',kT:'Payable by bank transfer',vs:'payment reference',kP:'Please quote the invoice number as the payment reference.'}
 };
 const tt=(k,...a)=>{ const f=x=>typeof T[x][k]==='function'?T[x][k](...a):T[x][k]; if(JAZ==='cs') return f('cs'); if(JAZ==='en') return f('en'); const c=f('cs'),e=f('en'); return c===e?c:c+' / '+e; };
-const ttP=(k,...a)=>JAZ==='cs+en'?`<p>${esc(T.cs[k](...a))}</p><p style="color:#3c6b52">${esc(T.en[k](...a))}</p>`:`<p>${esc(T[JAZ][k](...a))}</p>`;
-const platNazev=p=>p==='primo'||p==='přímá platba'?null:p;
+const ttP=(k,...a)=>{ const f=x=>esc(typeof T[x][k]==='function'?T[x][k](...a):T[x][k]); return JAZ==='cs+en'?`<p>${f('cs')}</p><p class="en">${f('en')}</p>`:`<p>${f(JAZ)}</p>`; };
+const PREVOD='bankovní převod', jePrevod=p=>p==='prevod'||p===PREVOD;   // 2.1.2027: faktura k uhrade prevodem (jeste nezaplacena)
+const platNazev=p=>p==='primo'||p==='přímá platba'||jePrevod(p)?null:p;
+const platDb=p=>p==='primo'?'přímá platba':p==='prevod'?PREVOD:p;
+const splatnost=f=>{ const m=/splatnost:(\d{4}-\d{2}-\d{2})/.exec(f.poznamka||''); return m?m[1]:f.datum_vystaveni; };   // ulozeno v poznamce faktury
 
 function vystavovatel(){ return VYST.find(v=>v.id===$('v-sel').value)||null; }
 function formData(){
   const v=vystavovatel();
   return { cislo:EDIT?EDIT.cislo:null, vystavovatel:EDIT&&!$('obnov').checked?EDIT.vystavovatel:(v||{}),
-    odberatel:{nazev:$('o-nazev').value.trim(),ico:$('o-ico').value.trim(),dic:$('o-dic').value.trim(),adresa:$('o-adresa').value.trim(),email:$('o-email').value.trim()},
+    odberatel:{nazev:$('o-nazev').value.trim(),ico:$('o-ico').value.trim(),dic:$('o-dic').value.trim(),adresa:$('o-adresa').value.trim(),telefon:$('o-tel').value.trim(),email:$('o-email').value.trim()},
     byt:$('p-byt').value.trim(), pobyt_od:$('p-od').value, pobyt_do:$('p-do').value, rezervace:$('p-rez').value.trim(), platforma:$('p-plat').value,
-    castka:+$('p-castka').value||0, mena:$('p-mena').value, jazyk:JAZ, datum_vystaveni:$('p-datum').value||dnes(), duzp:$('p-duzp').value||$('p-do').value||$('p-datum').value||dnes() };
+    castka:+$('p-castka').value||0, mena:$('p-mena').value, jazyk:JAZ, datum_vystaveni:$('p-datum').value||dnes(), duzp:$('p-duzp').value||$('p-do').value||$('p-datum').value||dnes(),
+    poznamka:[(EDIT&&EDIT.poznamka||'').replace(/\s*splatnost:\S+/,'').trim(),jePrevod($('p-plat').value)?'splatnost:'+($('p-spl').value||$('p-datum').value||dnes()):''].filter(Boolean).join(' ') };
 }
 const data=()=>VYDANA||formData();
 function strana(o,ph,banka){
@@ -201,19 +207,20 @@ function strana(o,ph,banka){
 }
 function nahled(){
   const d=data(); if(d.jazyk) JAZ=d.jazyk; const v=d.vystavovatel||{}, dph=!!v.platce_dph, sazba=+v.sazba_dph||12;
-  const n=noci(d.pobyt_od,d.pobyt_do), plat=platNazev(d.platforma);
+  const n=noci(d.pobyt_od,d.pobyt_do), plat=platNazev(d.platforma), prev=jePrevod(d.platforma);
+  $('p-spl-l').hidden=!jePrevod($('p-plat').value);
   const termin=d.pobyt_od?`${fmtD(d.pobyt_od)} – ${fmtD(d.pobyt_do)}${n?` · ${n} ${JAZ==='en'?T.en.noc(n):T.cs.noc(n)}${JAZ==='cs+en'?' / '+n+' '+T.en.noc(n):''}`:''}`:'';
   const zaklad=dph?d.castka/(1+sazba/100):d.castka, dan=d.castka-zaklad;
   $('paper').innerHTML=`
     <div class="hd"><div><h3>${tt('fak')}</h3>${dph?`<div class="sub">${tt('dd')}</div>`:''}</div><div class="no"><div class="lab">${tt('no')}</div><div class="v">${d.cislo?esc(d.cislo):'<span class="ph">přidělí se při vystavení</span>'}</div></div></div>
     <div class="who">${strana(v,[tt('dod'),'vyber, kdo vystavuje'],true)}${strana(d.odberatel,[tt('odb'),'jméno nebo firma hosta'])}</div>
     <div class="info"><div><div class="lab">${tt('vyst')}</div><b>${fmtD(d.datum_vystaveni)}</b></div><div><div class="lab">${tt('duzp')}</div><b>${fmtD(d.duzp)||'—'}</b></div>
-      <div><div class="lab">${tt('uhrPresL')}</div><b>${plat?esc(plat):tt('uhrJen')}</b></div><div><div class="lab">${tt('rez')}</div><b>${d.rezervace?esc(d.rezervace):'—'}</b></div></div>
+      <div><div class="lab">${tt(prev?'uhr':'uhrPresL')}</div><b>${prev?tt('prevod'):plat?esc(plat):tt('uhrJen')}</b></div>${prev?`<div><div class="lab">${tt('spl')}</div><b>${fmtD(splatnost(d))}</b></div>`:`<div><div class="lab">${tt('rez')}</div><b>${d.rezervace?esc(d.rezervace):'—'}</b></div>`}</div>
     <table><colgroup><col><col class="q"><col class="c"></colgroup><thead><tr><th>${tt('pop')}</th><th class="r">${tt('mn')}</th><th class="r">${tt('cena')}</th></tr></thead>
-      <tbody><tr><td><div class="pop">${tt('ub')} – ${esc(d.byt||'…')}</div>${termin?`<div class="det">${esc(termin)}</div>`:''}</td><td class="r">1</td><td class="r">${fmtC(d.castka,d.mena)}</td></tr></tbody></table>
+      <tbody><tr><td><div class="pop">${tt('ub')} – ${esc(d.byt||'…')}</div>${termin?`<div class="det">${esc(termin)}</div>`:''}${prev&&d.rezervace?`<div class="det">${tt('rez')}: ${esc(d.rezervace)}</div>`:''}</td><td class="r">1</td><td class="r">${fmtC(d.castka,d.mena)}</td></tr></tbody></table>
     <div class="sum">${dph?`<div><span>${tt('zak')}</span><span>${fmtC(zaklad,d.mena)}</span></div><div><span>${tt('dph')} ${sazba} %</span><span>${fmtC(dan,d.mena)}</span></div>`:''}
-      <div class="tot"><span>${tt('celU')}</span><span>${fmtC(d.castka,d.mena)}</span></div></div>
-    <div class="paid"><div class="ok">✓</div><div><b>${tt('paidT')}</b>${plat?ttP('paid',plat):ttP('paidP')}</div></div>
+      <div class="tot"><span>${tt(prev?'celK':'celU')}</span><span>${fmtC(d.castka,d.mena)}</span></div></div>
+    ${prev?`<div class="paid due"><div><b>${tt('kT')}</b><p>${v.ucet||v.iban?`${tt('ucet')}: <b style="display:inline">${esc(v.ucet||v.iban)}</b>, ${tt('vs')}: <b style="display:inline">${d.cislo?esc(d.cislo):'…'}</b>`:'<span class="ph">doplň číslo účtu dodavatele (Upravit)</span>'}</p>${ttP('kP')}</div></div>`:`<div class="paid"><div class="ok">✓</div><div><b>${tt('paidT')}</b>${plat?ttP('paid',plat):ttP('paidP')}</div></div>`}
     <div class="ft"><span>${esc([v.nazev,v.ico?tt('ico')+' '+v.ico:'',v.email].filter(Boolean).join(' · '))}${dph?'':' · '+esc(tt('neplatce'))}</span><span>${tt('vystavil')}: ${esc(v.osoba||v.nazev||'')}</span></div>`;
   const st=$('stav'); if(EDIT){ st.textContent='úprava faktury '+EDIT.cislo; st.className='stamp ed'; } else if(d.cislo){ st.textContent='vystaveno · '+d.cislo; st.className='stamp ok'; } else { st.textContent='koncept, bez čísla'; st.className='stamp'; }
   $('tisk').disabled=!VYDANA; $('poslat').hidden=!VYDANA; $('upravit').hidden=!VYDANA;
@@ -268,8 +275,8 @@ $('v-form').onsubmit=async e=>{ e.preventDefault();
 
 /* ---------- vystaveni / uprava ---------- */
 function vyplnFormular(f){
-  const o=f.odberatel||{}; $('o-nazev').value=o.nazev||''; $('o-ico').value=o.ico||''; $('o-dic').value=o.dic||''; $('o-adresa').value=o.adresa||''; $('o-email').value=o.email||'';
-  $('p-byt').value=f.byt||''; $('p-od').value=f.pobyt_od||''; $('p-do').value=f.pobyt_do||''; $('p-rez').value=f.rezervace||''; $('p-plat').value=f.platforma==='přímá platba'?'primo':(f.platforma||'Booking.com');
+  const o=f.odberatel||{}; $('o-nazev').value=o.nazev||''; $('o-ico').value=o.ico||''; $('o-dic').value=o.dic||''; $('o-adresa').value=o.adresa||''; $('o-email').value=o.email||''; $('o-tel').value=o.telefon||'';
+  $('p-byt').value=f.byt||''; $('p-od').value=f.pobyt_od||''; $('p-do').value=f.pobyt_do||''; $('p-rez').value=f.rezervace||''; $('p-plat').value=f.platforma==='přímá platba'?'primo':jePrevod(f.platforma)?'prevod':(f.platforma||'Booking.com'); $('p-spl').value=jePrevod(f.platforma)?splatnost(f):'';
   $('p-castka').value=f.castka||''; $('p-mena').value=f.mena||'EUR'; $('p-datum').value=f.datum_vystaveni||''; $('p-duzp').value=f.duzp||'';
   JAZ=f.jazyk||'cs+en'; document.querySelectorAll('#jazyk button').forEach(x=>x.classList.toggle('on',x.dataset.j===JAZ));
 }
@@ -278,14 +285,15 @@ function validni(d){
   if(!d.vystavovatel||!d.vystavovatel.nazev){ chyba('Vyber, kdo fakturu vystavuje.'); return false; }
   if(!d.odberatel.nazev){ chyba('Vyplň jméno nebo firmu odběratele.'); $('o-nazev').focus(); return false; }
   if(!d.byt){ chyba('Vyplň apartmán.'); $('p-byt').focus(); return false; }
-  if(!(d.castka>0)){ chyba('Vyplň částku, kterou host zaplatil.'); $('p-castka').focus(); return false; }
+  if(!(d.castka>0)){ chyba('Vyplň částku.'); $('p-castka').focus(); return false; }
+  if(jePrevod(d.platforma)&&!d.vystavovatel.ucet&&!d.vystavovatel.iban){ chyba('Pro platbu převodem doplň u vystavovatele číslo účtu (tlačítko Upravit).'); return false; }
   if(d.pobyt_od&&d.pobyt_do&&d.pobyt_do<=d.pobyt_od){ chyba('Odjezd musí být po příjezdu.'); $('p-do').focus(); return false; }
   if(d.pobyt_od&&+d.pobyt_od.slice(0,4)<new Date().getFullYear()-1&&!confirm('Příjezd je v roce '+d.pobyt_od.slice(0,4)+'. Opravdu?')) return false;
   return true;
 }
 $('vystavit').onclick=async()=>{
   const d=formData(); if(!validni(d)) return;
-  const p={...d, platforma:d.platforma==='primo'?'přímá platba':d.platforma}; delete p.vystavovatel; delete p.cislo;
+  const p={...d, platforma:platDb(d.platforma)}; delete p.vystavovatel; delete p.cislo;
   let r, error;
   if(EDIT){
     if(!confirm(`Uložit změny faktury ${EDIT.cislo}? Číslo zůstane stejné, původní verze se uloží do historie.`)) return;
@@ -302,15 +310,16 @@ $('vystavit').onclick=async()=>{
 };
 function ukaz(f){ EDIT=null; VYDANA={...f, castka:+f.castka, platforma:f.platforma}; $('obnov-l').hidden=true; $('vystavit').textContent='Vystavit fakturu'; nahled(); stavOdeslani(); }
 $('upravit').onclick=()=>{ if(!VYDANA) return; EDIT=VYDANA; VYDANA=null; vyplnFormular(EDIT); $('obnov').checked=false; $('obnov-l').hidden=false; $('vystavit').textContent='Uložit změny (číslo '+EDIT.cislo+' zůstane)'; $('f-msg').className='msg'; $('f-msg').textContent=''; nahled(); window.scrollTo({top:0,behavior:'smooth'}); };
-function nova(){ VYDANA=null; EDIT=null; $('obnov-l').hidden=true; $('vystavit').textContent='Vystavit fakturu'; for(const id of ['o-nazev','o-ico','o-dic','o-adresa','o-email','p-byt','p-od','p-do','p-rez','p-castka','p-duzp']) $(id).value=''; $('p-datum').value=dnes(); $('f-msg').textContent=''; $('odeslano').innerHTML=''; nahled(); window.scrollTo({top:0,behavior:'smooth'}); }
+function nova(){ VYDANA=null; EDIT=null; $('obnov-l').hidden=true; $('vystavit').textContent='Vystavit fakturu'; for(const id of ['o-nazev','o-ico','o-dic','o-adresa','o-email','o-tel','p-spl','p-byt','p-od','p-do','p-rez','p-castka','p-duzp']) $(id).value=''; $('p-datum').value=dnes(); $('f-msg').textContent=''; $('odeslano').innerHTML=''; nahled(); window.scrollTo({top:0,behavior:'smooth'}); }
 $('tisk').onclick=()=>window.print();
 
 /* ---------- e-mail ---------- */
 function sablona(f){
   const v=f.vystavovatel||{}, plat=platNazev(f.platforma), od=fmtD(f.pobyt_od), dd=fmtD(f.pobyt_do), j=f.jazyk||'cs+en';
   const podpis=['Byt a host', [v.email,v.telefon].filter(Boolean).join(' · ')].filter(Boolean).join('\n');   // 17.11.2026: v e-mailu nikdy nazev firmy (VLADMIR CZ…)
-  const cs=`Dobrý den,\n\nděkujeme za Vaši rezervaci. V příloze Vám posíláme fakturu č. ${f.cislo} za ubytování v apartmánu ${f.byt}${od?` v termínu ${od} – ${dd}`:''}.\n\n${plat?`Faktura je již uhrazena prostřednictvím ${plat}, není potřeba nic platit.`:'Faktura je již uhrazena, není potřeba nic platit.'}\n\nS pozdravem\n${podpis}`;
-  const en=`Dear guest,\n\nthank you for your booking. Please find attached invoice no. ${f.cislo} for your stay at ${f.byt}${od?` from ${od} to ${dd}`:''}.\n\n${plat?`The invoice has already been paid via ${plat}, no payment is due.`:'The invoice has already been paid, no payment is due.'}\n\nKind regards\n${podpis}`;
+  const u=f.vystavovatel||{}, k=u.ucet||u.iban||'', prev=jePrevod(f.platforma);
+  const cs=`Dobrý den,\n\nděkujeme za Vaši rezervaci. V příloze Vám posíláme fakturu č. ${f.cislo} za ubytování v apartmánu ${f.byt}${od?` v termínu ${od} – ${dd}`:''}.\n\n${prev?`Prosíme o úhradu ${fmtC(+f.castka,f.mena)} převodem na účet ${k}, variabilní symbol ${f.cislo}, splatnost ${fmtD(splatnost(f))}.`:plat?`Faktura je již uhrazena prostřednictvím ${plat}, není potřeba nic platit.`:'Faktura je již uhrazena, není potřeba nic platit.'}\n\nS pozdravem\n${podpis}`;
+  const en=`Dear guest,\n\nthank you for your booking. Please find attached invoice no. ${f.cislo} for your stay at ${f.byt}${od?` from ${od} to ${dd}`:''}.\n\n${prev?`Please pay ${fmtC(+f.castka,f.mena)} by bank transfer to ${u.iban||k}, payment reference ${f.cislo}, due date ${fmtD(splatnost(f))}.`:plat?`The invoice has already been paid via ${plat}, no payment is due.`:'The invoice has already been paid, no payment is due.'}\n\nKind regards\n${podpis}`;
   return { predmet:j==='en'?`Invoice ${f.cislo} – Byt a host – ${f.byt}`:j==='cs'?`Faktura ${f.cislo} – Byt a host – ${f.byt}`:`Faktura / Invoice ${f.cislo} – Byt a host – ${f.byt}`, text:j==='en'?en:j==='cs'?cs:cs+'\n\n———\n\n'+en };
 }
 $('poslat').onclick=()=>{ if(!VYDANA) return; const s=sablona(VYDANA); $('m-komu').value=(VYDANA.odberatel||{}).email||''; $('m-pred').value=s.predmet; $('m-text').value=s.text; $('m-msg').textContent=''; $('dlg').hidden=false; ($('m-komu').value?$('m-text'):$('m-komu')).focus(); };
