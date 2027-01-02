@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-02T03:42:34",
+ "generated": "2027-01-02T04:12:38",
  "byznysy": {
   "apartmany": {
    "nazev": "Apartmány",
@@ -52,7 +52,7 @@
     "2026-10": 52202,
     "2026-11": 36571,
     "2026-12": 20827,
-    "2027-01": 6551
+    "2027-01": 6632
    },
    "pozn": "provize 10/15 % z obratu spravovaných bytů",
    "detail": "sprava-provize.html",
